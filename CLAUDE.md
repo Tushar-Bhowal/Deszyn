@@ -1,7 +1,7 @@
 # Deszyn
 
 - AI design platform for developers — generates brand identity (names, logos) and React design systems. Product vision lives in [README.md](README.md), but its stack tables are partly stale (see Gotchas).
-- Frontend-first: the **Brand studio** chat experience is built end-to-end on mock data (see the Brand studio section); the **Design studio** and all **backend** are not built yet. `apps/server` and `apps/ai` are still minimal scaffolds (env validation + a health route).
+- Frontend-first: the **Brand studio** chat experience is built end-to-end on mock data (see the Brand studio section); the **Design studio** and the real backend are not built yet. `apps/ai` is still a minimal scaffold (env validation + a health route).
 - npm workspaces + Turborepo. npm only (`package-lock.json`), Node >= 22.
 
 ## Commands
@@ -9,16 +9,15 @@
 - Dev (all workspaces): `npm run dev` — web only: `npm run dev --workspace=@deszyn/web`
 - Build: `npm run build` · Types: `npm run check-types`
 - Lint: `npm run lint` · Format + autofix: `npm run check` (Biome, writes in place)
-- Python (`apps/ai`): ruff + pytest are configured in `pyproject.toml`; local venv/run setup is not decided yet — ask before assuming uv or pip.
+- Python (`apps/ai`): `uv sync` to install, `uv run uvicorn deszyn_ai.main:app --reload --port 8001` to run dev, `uv run ruff check src/` to lint, `uv run pytest` for tests.
 
 ## Architecture
 
-- `apps/web` — Next.js 16 App Router, React 19, Tailwind v4 CSS-first (no `tailwind.config`; design tokens live in `app/globals.css`), shadcn/ui in `components/ui`.
-- `apps/server` — Node API gateway scaffold (ESM, run with tsx + dotenv-cli). Only `src/env.ts` exists; `src/index.ts` (the dev-script entry) is not written yet.
-- `apps/ai` — Python 3.12 FastAPI service. Not an npm workspace; excluded from Biome and Turbo.
+- `apps/web` — Next.js 16 App Router, React 19, Tailwind v4 CSS-first (no `tailwind.config`; design tokens live in `app/globals.css`), shadcn/ui in `components/ui`. There is no separate API gateway — Route Handlers and Server Actions in `apps/web` are the backend-for-frontend (auth, persistence, rate-limiting); `apps/server` was folded in and removed.
+- `apps/ai` — Python 3.12 FastAPI service (see Commands for how to run it). Not an npm workspace; excluded from Biome and Turbo. Calls Gemini (primary) / Groq (fallback) directly for $0 LLM cost — never route these through a paid gateway.
 - `packages/config` — `@deszyn/config`: shared Zod env schemas, exported as raw TS with no build step (web consumes it via `transpilePackages`).
-- Every app validates env fail-fast at startup: `apps/web/lib/env.ts`, `apps/server/src/env.ts`, `apps/ai/src/deszyn_ai/env.py`. Add new env vars to the schema first (packages/config for TS, `Settings` in env.py for Python), then to the app's `.env` and `.env.example`.
-- Default ports: web 3000, server 8000, ai 8001.
+- Every app validates env fail-fast at startup: `apps/web/lib/env.ts`, `apps/ai/src/deszyn_ai/env.py`. Add new env vars to the schema first (packages/config for TS, `Settings` in env.py for Python), then to the app's `.env` and `.env.example`.
+- Default ports: web 3000, ai 8001.
 
 ## Brand studio (frontend — `apps/web/app/(dashboard)/project/[projectId]/`)
 
@@ -41,7 +40,5 @@
 
 ## Gotchas
 
-- **IMPORTANT:** README.md's architecture/stack tables are stale — auth is Better Auth (not NextAuth), email is Resend, LLMs are OpenAI/Anthropic (not Gemini). Trust the env schemas in `packages/config` and `apps/ai/src/deszyn_ai/env.py` over the README.
-- Root `npm run dev` currently crashes for `@deszyn/server` (missing `src/index.ts`) — run web via the workspace flag until the server entry exists.
-- Server requires a fully populated `.env` (Mongo, Redis, Better Auth, Resend) to boot at all; its scripts load it via `dotenv -e .env --`.
+- **IMPORTANT:** README.md's architecture/stack tables are stale — it still describes a separate Node gateway and an AWS EC2 deployment, both gone. Trust the env schemas in `packages/config` and `apps/ai/src/deszyn_ai/env.py`, and this file, over the README.
 - No TS test suite exists yet; pytest is configured for `apps/ai` only. Don't invent a test command.

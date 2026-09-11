@@ -16,14 +16,11 @@ class Settings(BaseSettings):
     APP_ENV: Literal["development", "staging", "production"]
     PORT: int = 8001
 
-    OPENAI_API_KEY: str
-    ANTHROPIC_API_KEY: str
-
-    MONGODB_URI: str
-    REDIS_URL: str
+    GEMINI_API_KEY: str
+    GROQ_API_KEY: str | None = None
 
     INTERNAL_API_SECRET: str
-    SERVER_BASE_URL: HttpUrl
+    WEB_APP_URL: HttpUrl
 
 
 try:
