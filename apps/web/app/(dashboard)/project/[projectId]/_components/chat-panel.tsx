@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { BrandKitContent, BrandKitPanel } from './brand-kit-panel';
 import { Composer } from './composer';
 import { GridBackdrop } from './grid-backdrop';
+import { LogoStudio } from './logo-studio';
 import { MessageList } from './message-list';
 import { useStudio } from './studio-provider';
 import { StyleEditor } from './style-editor';
@@ -151,6 +152,7 @@ export function ChatPanel() {
       )}
 
       <StyleEditor />
+      <LogoStudio />
     </div>
   );
 }

@@ -11,9 +11,20 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import type { BrandColor, BrandFont, FontPairing, PaletteOption } from '@/lib/contracts';
-import { FONT_PAIRINGS, PALETTE_OPTIONS } from '@/lib/mock/brand';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type {
+  BrandColor,
+  BrandFont,
+  FontPairing,
+  LookPreset,
+  LookPresetId,
+  PaletteOption,
+} from '@/lib/contracts';
+import { FONT_PAIRINGS, lookOf, PALETTE_OPTIONS } from '@/lib/mock/brand';
 import { cn } from '@/lib/utils';
+import { IconSetPanel } from './icon-set-panel';
+import { LookPicker } from './look-picker';
+import { PaletteEngine } from './palette-engine';
 import { useStudio } from './studio-provider';
 
 export function StyleBlockCard() {
@@ -38,7 +49,10 @@ export function StyleBlockCard() {
           </div>
           <span className="text-sm text-neutral-200" style={{ fontFamily: pairing?.displayVar }}>
             {displayFamily}
-            <span className="text-neutral-500"> / {bodyFamily}</span>
+            <span className="text-neutral-500">
+              {' '}
+              / {bodyFamily} · {lookOf(brandKit.look).label} look
+            </span>
           </span>
         </>
       ) : (
@@ -64,6 +78,7 @@ function BrandPreview({
   accent,
   surface,
   logo,
+  look,
 }: {
   name: string;
   pairing: FontPairing;
@@ -71,9 +86,14 @@ function BrandPreview({
   accent: string;
   surface: string;
   logo?: string;
+  look: LookPreset;
 }) {
+  const radius = `calc(${look.radius}rem * 0.8)`;
   return (
-    <div className="rounded-2xl border border-white/[0.08] p-5" style={{ background: surface }}>
+    <div
+      className="border border-white/[0.08] p-5"
+      style={{ background: surface, borderRadius: `${look.radius * 1.6}rem` }}
+    >
       {logo && (
         <div
           className="mb-4 h-8 [&>svg]:h-8 [&>svg]:w-auto"
@@ -92,14 +112,19 @@ function BrandPreview({
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <span
-          className="rounded-lg px-3 py-1.5 text-sm font-medium text-white"
-          style={{ background: primary, fontFamily: pairing.bodyVar }}
+          className="px-3 py-1.5 text-sm font-medium text-white"
+          style={{ background: primary, fontFamily: pairing.bodyVar, borderRadius: radius }}
         >
           Get started
         </span>
         <span
-          className="rounded-lg border px-3 py-1.5 text-sm"
-          style={{ borderColor: accent, color: accent, fontFamily: pairing.bodyVar }}
+          className="border px-3 py-1.5 text-sm"
+          style={{
+            borderColor: accent,
+            color: accent,
+            fontFamily: pairing.bodyVar,
+            borderRadius: radius,
+          }}
         >
           Learn more
         </span>
@@ -152,18 +177,21 @@ export function StyleEditor() {
   const [pairingId, setPairingId] = useState('clean');
   const [colors, setColors] = useState<BrandColor[]>(PALETTE_OPTIONS[0].colors);
   const [previewText, setPreviewText] = useState('');
+  const [lookId, setLookId] = useState<LookPresetId>('crisp');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: seed drafts each time the editor opens
   useEffect(() => {
     if (!styleEditorOpen) return;
     setPreviewText(brandKit.name || 'Your brand');
     if (brandKit.colors.length) setColors(brandKit.colors);
+    if (brandKit.look) setLookId(brandKit.look);
     const savedDisplay = brandKit.fonts.find((f) => f.role === 'display')?.family;
     const match = FONT_PAIRINGS.find((p) => p.displayFamily === savedDisplay);
     if (match) setPairingId(match.id);
   }, [styleEditorOpen]);
 
   const pairing = FONT_PAIRINGS.find((p) => p.id === pairingId) ?? FONT_PAIRINGS[0];
+  const look = lookOf(lookId);
   const colorOf = (role: BrandColor['role'], fallback: string) =>
     colors.find((c) => c.role === role)?.hex ?? fallback;
 
@@ -177,7 +205,7 @@ export function StyleEditor() {
       { role: 'body', family: pairing.bodyFamily, note: 'Body & UI' },
       { role: 'mono', family: 'Geist Mono', note: 'Code & data' },
     ];
-    saveStyle(fonts, colors);
+    saveStyle(fonts, colors, lookId);
   };
 
   return (
@@ -193,7 +221,9 @@ export function StyleEditor() {
       >
         <SheetHeader className="border-white/[0.06] border-b">
           <SheetTitle className="font-display">Style editor</SheetTitle>
-          <SheetDescription>Preview, tweak, and lock in your fonts &amp; colours.</SheetDescription>
+          <SheetDescription>
+            Fonts, a full colour system, the look of your UI, and a matching icon set.
+          </SheetDescription>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
@@ -214,65 +244,100 @@ export function StyleEditor() {
             accent={colorOf('accent', '#9CBAFF')}
             surface={colorOf('surface', '#131316')}
             logo={brandKit.logo?.svg}
+            look={look}
           />
 
-          <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-neutral-300">Type pairing</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {FONT_PAIRINGS.map((p) => (
-                <PairingCard
-                  key={p.id}
-                  pairing={p}
-                  selected={p.id === pairingId}
-                  onSelect={() => setPairingId(p.id)}
-                  previewText={previewText}
-                />
-              ))}
-            </div>
-          </section>
+          <Tabs defaultValue="type">
+            <TabsList className="w-full">
+              <TabsTrigger value="type">Type</TabsTrigger>
+              <TabsTrigger value="colour">Colour</TabsTrigger>
+              <TabsTrigger value="look">Look</TabsTrigger>
+              <TabsTrigger value="icons">Icons</TabsTrigger>
+            </TabsList>
 
-          <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-medium text-neutral-300">Palette</h3>
-            <div className="flex flex-wrap gap-2">
-              {PALETTE_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => applyPalette(option)}
-                  className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5 transition-colors hover:bg-white/[0.05]"
-                >
-                  <span className="flex overflow-hidden rounded-md">
-                    {option.colors.map((c) => (
-                      <span key={c.role} className="size-4" style={{ background: c.hex }} />
-                    ))}
-                  </span>
-                  <span className="text-xs text-neutral-400">{option.label}</span>
-                </button>
-              ))}
-            </div>
-            <div className="grid gap-2">
-              {colors.map((color) => (
-                <label
-                  key={color.role}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-2"
-                >
-                  <span
-                    className="relative size-8 shrink-0 overflow-hidden rounded-md border border-white/10"
-                    style={{ background: color.hex }}
-                  >
-                    <input
-                      type="color"
-                      value={color.hex}
-                      onChange={(e) => updateColor(color.role, e.target.value)}
-                      className="absolute inset-0 cursor-pointer opacity-0"
+            <TabsContent value="type" className="pt-2">
+              <section className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-neutral-300">Type pairing</h3>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {FONT_PAIRINGS.map((p) => (
+                    <PairingCard
+                      key={p.id}
+                      pairing={p}
+                      selected={p.id === pairingId}
+                      onSelect={() => setPairingId(p.id)}
+                      previewText={previewText}
                     />
-                  </span>
-                  <span className="flex-1 text-sm text-neutral-200">{color.name}</span>
-                  <span className="font-mono text-xs text-neutral-500 uppercase">{color.hex}</span>
-                </label>
-              ))}
-            </div>
-          </section>
+                  ))}
+                </div>
+              </section>
+            </TabsContent>
+
+            <TabsContent value="colour" className="flex flex-col gap-6 pt-2">
+              <section className="flex flex-col gap-3">
+                <h3 className="text-sm font-medium text-neutral-300">Palette</h3>
+                <div className="flex flex-wrap gap-2">
+                  {PALETTE_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => applyPalette(option)}
+                      className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5 transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span className="flex overflow-hidden rounded-md">
+                        {option.colors.map((c) => (
+                          <span key={c.role} className="size-4" style={{ background: c.hex }} />
+                        ))}
+                      </span>
+                      <span className="text-xs text-neutral-400">{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="grid gap-2">
+                  {colors.map((color) => (
+                    <label
+                      key={color.role}
+                      className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-2"
+                    >
+                      <span
+                        className="relative size-8 shrink-0 overflow-hidden rounded-md border border-white/10 focus-within:ring-2 focus-within:ring-[#4f7bff] focus-within:ring-offset-2 focus-within:ring-offset-[#0b0b0d]"
+                        style={{ background: color.hex }}
+                      >
+                        <input
+                          type="color"
+                          value={color.hex}
+                          onChange={(e) => updateColor(color.role, e.target.value)}
+                          className="absolute inset-0 cursor-pointer opacity-0"
+                        />
+                      </span>
+                      <span className="flex-1 text-sm text-neutral-200">{color.name}</span>
+                      <span className="font-mono text-xs text-neutral-500 uppercase">
+                        {color.hex}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </section>
+              <PaletteEngine
+                colors={colors}
+                onColorChange={updateColor}
+                look={look}
+                pairing={pairing}
+              />
+            </TabsContent>
+
+            <TabsContent value="look" className="pt-2">
+              <LookPicker
+                value={lookId}
+                onChange={setLookId}
+                primary={colorOf('primary', '#4F7BFF')}
+                pairing={pairing}
+              />
+            </TabsContent>
+
+            <TabsContent value="icons" className="pt-2">
+              <IconSetPanel look={look} primary={colorOf('primary', '#4F7BFF')} />
+            </TabsContent>
+          </Tabs>
         </div>
 
         <SheetFooter className="flex-row gap-2 border-white/[0.06] border-t">

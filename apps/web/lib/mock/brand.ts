@@ -3,10 +3,14 @@ import type {
   Creativity,
   FontPairing,
   LogoConcept,
+  LogoSpec,
+  LookPreset,
   NameCandidate,
   NameTone,
   PaletteOption,
+  SimilarityResult,
 } from '@/lib/contracts';
+import { renderLogo } from '@/lib/logo';
 
 /** Simulates token-by-token LLM streaming so the UI handles real SSE unchanged. */
 export async function* streamTokens(
@@ -41,6 +45,24 @@ const MOCK_NAMES: NameCandidate[] = [
       { tld: '.io', status: 'available' },
       { tld: '.dev', status: 'available' },
     ],
+    clearance: {
+      trademarks: [
+        { office: 'USPTO', status: 'safe', matches: [] },
+        { office: 'EUIPO', status: 'safe', matches: [] },
+      ],
+      socials: [
+        { platform: 'X', handle: '@nimbus', available: false },
+        { platform: 'GitHub', handle: 'nimbus', available: false },
+        { platform: 'Instagram', handle: '@nimbus.app', available: true },
+        { platform: 'LinkedIn', handle: 'nimbus-hq', available: true },
+      ],
+      languages: [
+        { language: 'Spanish', ok: true, note: '"Nimbo" is a rain cloud — neutral.' },
+        { language: 'German', ok: true, note: 'No meaning; pronounced naturally.' },
+        { language: 'Hindi', ok: true, note: 'No conflicting meaning.' },
+        { language: 'Japanese', ok: true, note: 'Reads cleanly as ニンバス.' },
+      ],
+    },
   },
   {
     id: 'ledgr',
@@ -53,6 +75,26 @@ const MOCK_NAMES: NameCandidate[] = [
       { tld: '.io', status: 'available' },
       { tld: '.dev', status: 'expiring' },
     ],
+    clearance: {
+      trademarks: [
+        { office: 'USPTO', status: 'safe', matches: [] },
+        { office: 'EUIPO', status: 'safe', matches: [] },
+      ],
+      socials: [
+        { platform: 'X', handle: '@ledgr', available: true },
+        { platform: 'GitHub', handle: 'ledgr', available: false },
+        { platform: 'Instagram', handle: '@ledgr', available: true },
+        { platform: 'LinkedIn', handle: 'ledgr', available: true },
+      ],
+      languages: [
+        { language: 'Spanish', ok: true, note: 'No meaning.' },
+        { language: 'German', ok: true, note: 'No meaning.' },
+        { language: 'Hindi', ok: true, note: 'No conflicting meaning.' },
+        { language: 'Japanese', ok: true, note: 'Reads as レジャー.' },
+      ],
+      spellingWarning:
+        'People will hear "ledger" and type ledger.com. Grab the full spelling as a redirect, or say it out loud in your onboarding.',
+    },
   },
   {
     id: 'vaultly',
@@ -65,6 +107,28 @@ const MOCK_NAMES: NameCandidate[] = [
       { tld: '.io', status: 'taken' },
       { tld: '.dev', status: 'available' },
     ],
+    clearance: {
+      trademarks: [
+        {
+          office: 'USPTO',
+          status: 'crowded',
+          matches: ['VAULTLY — registered, class 36 (finance)', 'VaultlyPay — pending, class 9'],
+        },
+        { office: 'EUIPO', status: 'safe', matches: [] },
+      ],
+      socials: [
+        { platform: 'X', handle: '@vaultly', available: false },
+        { platform: 'GitHub', handle: 'vaultly', available: true },
+        { platform: 'Instagram', handle: '@vaultly', available: false },
+        { platform: 'LinkedIn', handle: 'vaultly', available: false },
+      ],
+      languages: [
+        { language: 'Spanish', ok: true, note: 'No meaning.' },
+        { language: 'German', ok: true, note: 'No meaning.' },
+        { language: 'Hindi', ok: true, note: 'No conflicting meaning.' },
+        { language: 'Japanese', ok: true, note: 'Reads as ボルトリー.' },
+      ],
+    },
   },
   {
     id: 'aria',
@@ -77,6 +141,32 @@ const MOCK_NAMES: NameCandidate[] = [
       { tld: '.io', status: 'available' },
       { tld: '.dev', status: 'available' },
     ],
+    clearance: {
+      trademarks: [
+        {
+          office: 'USPTO',
+          status: 'crowded',
+          matches: ['ARIA — registered, class 9 (software)', 'Aria Systems — registered, class 42'],
+        },
+        { office: 'EUIPO', status: 'crowded', matches: ['ARIA — registered, class 9'] },
+      ],
+      socials: [
+        { platform: 'X', handle: '@aria', available: false },
+        { platform: 'GitHub', handle: 'aria', available: false },
+        { platform: 'Instagram', handle: '@aria', available: false },
+        { platform: 'LinkedIn', handle: 'aria', available: false },
+      ],
+      languages: [
+        { language: 'Italian', ok: true, note: 'Means "air" or an opera solo — positive.' },
+        { language: 'Hebrew', ok: true, note: 'Means "lion" — positive.' },
+        {
+          language: 'Developer audiences',
+          ok: false,
+          note: 'Collides with WAI-ARIA, the web accessibility standard — search results will be crowded.',
+        },
+        { language: 'Japanese', ok: true, note: 'Reads as アリア.' },
+      ],
+    },
   },
   {
     id: 'pockit',
@@ -89,6 +179,34 @@ const MOCK_NAMES: NameCandidate[] = [
       { tld: '.io', status: 'taken' },
       { tld: '.dev', status: 'taken' },
     ],
+    clearance: {
+      trademarks: [
+        {
+          office: 'USPTO',
+          status: 'conflict',
+          matches: ['POCKIT — registered, class 9', 'Pockit Ltd — registered, class 36'],
+        },
+        {
+          office: 'EUIPO',
+          status: 'conflict',
+          matches: ['POCKIT — registered, class 36 (fintech)'],
+        },
+      ],
+      socials: [
+        { platform: 'X', handle: '@pockit', available: false },
+        { platform: 'GitHub', handle: 'pockit', available: false },
+        { platform: 'Instagram', handle: '@pockit', available: false },
+        { platform: 'LinkedIn', handle: 'pockit', available: false },
+      ],
+      languages: [
+        { language: 'Spanish', ok: true, note: 'No meaning.' },
+        { language: 'German', ok: true, note: 'No meaning.' },
+        { language: 'Hindi', ok: true, note: 'No conflicting meaning.' },
+        { language: 'Japanese', ok: true, note: 'Reads as ポキット.' },
+      ],
+      spellingWarning:
+        'A creative spelling of "pocket" — expect mistyped searches and lost word of mouth.',
+    },
   },
 ];
 
@@ -132,47 +250,71 @@ export function namesIntro(
   );
 }
 
-const esc = (s: string) =>
-  s.replace(/[<>&]/g, (c) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&amp;'));
+const SIMILARITY: Record<LogoSpec['symbol'] | 'wordmark', SimilarityResult> = {
+  wordmark: {
+    verdict: 'distinct',
+    score: 14,
+    note: 'A custom-set wordmark is rarely confused with another mark — the name does the work.',
+    comparedAgainst: 12400,
+  },
+  letter: {
+    verdict: 'similar',
+    score: 43,
+    closestMark: 'Generic letter-badge app icons',
+    note: 'A letter in a rounded square is one of the most common app-icon shapes — usable, but hard to own.',
+    comparedAgainst: 12400,
+  },
+  orbits: {
+    verdict: 'close',
+    score: 71,
+    closestMark: 'Mastercard (overlapping circles)',
+    note: "Two overlapping circles side by side closely resemble Mastercard's mark — risky, especially in fintech. Try the Ring or Spark symbol.",
+    comparedAgainst: 12400,
+  },
+  ring: {
+    verdict: 'similar',
+    score: 52,
+    closestMark: 'Target (bullseye)',
+    note: "A ring around a dot echoes Target's bullseye — fine outside retail, weaker in it.",
+    comparedAgainst: 12400,
+  },
+  spark: {
+    verdict: 'similar',
+    score: 47,
+    closestMark: 'Four-point AI sparkles (e.g. Google Gemini)',
+    note: 'Four-point sparkles are everywhere in AI products — it will read as "AI feature" before it reads as you.',
+    comparedAgainst: 12400,
+  },
+};
 
-let measureCanvas: HTMLCanvasElement | null = null;
-/** Measured text width so a wordmark's viewBox fits the name at any length (no clipping). */
-function textWidth(text: string, cssFont: string, fallbackPerChar: number): number {
-  if (typeof document === 'undefined') return text.length * fallbackPerChar;
-  measureCanvas ??= document.createElement('canvas');
-  const ctx = measureCanvas.getContext('2d');
-  if (!ctx) return text.length * fallbackPerChar;
-  ctx.font = cssFont;
-  return ctx.measureText(text).width;
+export function mockSimilarity(spec: LogoSpec): SimilarityResult {
+  return SIMILARITY[spec.kind === 'wordmark' ? 'wordmark' : spec.symbol];
 }
 
-function wordmark(name: string): string {
-  const size = 46;
-  const padX = 28;
-  const w = Math.ceil(
-    textWidth(name, `700 ${size}px "Plus Jakarta Sans", ui-sans-serif, sans-serif`, size * 0.62) +
-      padX * 2,
-  );
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 96" width="${w}" height="96"><text x="${w / 2}" y="62" text-anchor="middle" font-family="Plus Jakarta Sans, ui-sans-serif, sans-serif" font-size="${size}" font-weight="700" fill="#4f7bff">${esc(name)}</text></svg>`;
-}
-
-function monogram(name: string): string {
-  const letter = esc(name.charAt(0).toUpperCase() || 'D');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect x="8" y="8" width="104" height="104" rx="26" fill="#4f7bff"/><text x="60" y="83" text-anchor="middle" font-family="Plus Jakarta Sans, ui-sans-serif, sans-serif" font-size="62" font-weight="800" fill="#ffffff">${letter}</text></svg>`;
-}
-
-/** A true standalone abstract mark — a symbol only, no wordmark text. */
-function abstractMark(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><circle cx="46" cy="60" r="32" fill="#4f7bff"/><circle cx="74" cy="60" r="32" fill="#9cbaff" opacity="0.82"/></svg>`;
-}
+const CONCEPTS: {
+  id: string;
+  style: string;
+  kind: LogoSpec['kind'];
+  symbol: LogoSpec['symbol'];
+}[] = [
+  { id: 'wordmark', style: 'Wordmark', kind: 'wordmark', symbol: 'letter' },
+  { id: 'monogram', style: 'Monogram', kind: 'monogram', symbol: 'letter' },
+  { id: 'abstract', style: 'Abstract mark', kind: 'abstract', symbol: 'orbits' },
+];
 
 export function mockLogos(name: string): LogoConcept[] {
-  const safe = name.trim() || 'Brand';
-  return [
-    { id: 'wordmark', style: 'Wordmark', svg: wordmark(safe) },
-    { id: 'monogram', style: 'Monogram', svg: monogram(safe) },
-    { id: 'abstract', style: 'Abstract mark', svg: abstractMark() },
-  ];
+  const text = name.trim() || 'Brand';
+  return CONCEPTS.map(({ id, style, kind, symbol }) => {
+    const spec: LogoSpec = {
+      kind,
+      text,
+      symbol,
+      fontFamily: 'Plus Jakarta Sans',
+      primary: '#4F7BFF',
+      secondary: '#9CBAFF',
+    };
+    return { id, style, spec, svg: renderLogo(spec), similarity: mockSimilarity(spec) };
+  });
 }
 
 export function logoIntro(name: string): string {
@@ -271,3 +413,53 @@ export const PALETTE_OPTIONS: PaletteOption[] = [
     colors: palette('#FF6B4A', '#FFB088', '#140A08', '#17110F', '#948881'),
   },
 ];
+
+export const LOOK_PRESETS: LookPreset[] = [
+  {
+    id: 'crisp',
+    label: 'Crisp',
+    description: 'Tight corners, flat surfaces — precise and tool-like.',
+    radius: 0.375,
+    shadow: 'none',
+    spacing: 0.25,
+    typeRatio: 1.2,
+    iconStroke: 1.75,
+    iconJoin: 'miter',
+  },
+  {
+    id: 'soft',
+    label: 'Soft',
+    description: 'Rounded and cushioned — a friendly consumer feel.',
+    radius: 0.875,
+    shadow: 'soft',
+    spacing: 0.25,
+    typeRatio: 1.25,
+    iconStroke: 2,
+    iconJoin: 'round',
+  },
+  {
+    id: 'editorial',
+    label: 'Editorial',
+    description: 'Square edges, big type contrast, generous space.',
+    radius: 0,
+    shadow: 'none',
+    spacing: 0.275,
+    typeRatio: 1.333,
+    iconStroke: 1.5,
+    iconJoin: 'miter',
+  },
+  {
+    id: 'compact',
+    label: 'Compact',
+    description: 'Dense and efficient — dashboards and admin tools.',
+    radius: 0.25,
+    shadow: 'subtle',
+    spacing: 0.2,
+    typeRatio: 1.15,
+    iconStroke: 2,
+    iconJoin: 'round',
+  },
+];
+
+export const lookOf = (id: LookPreset['id'] | undefined): LookPreset =>
+  LOOK_PRESETS.find((l) => l.id === id) ?? LOOK_PRESETS[0];

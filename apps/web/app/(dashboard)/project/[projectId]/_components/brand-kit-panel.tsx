@@ -1,10 +1,20 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Download, Pencil, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  Download,
+  Layers,
+  Pencil,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { Fragment, type KeyboardEvent, useState } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { lookOf } from '@/lib/mock/brand';
 import { cn } from '@/lib/utils';
 import { DownloadKitDialog } from './download-kit-dialog';
 import { useStudio } from './studio-provider';
@@ -129,8 +139,16 @@ function Stepper({
 }
 
 export function BrandKitContent() {
-  const { brandKit, openStyleEditor, renameBrand, clearName, clearLogo, clearStyle, resetStudio } =
-    useStudio();
+  const {
+    brandKit,
+    openStyleEditor,
+    openLogoStudio,
+    renameBrand,
+    clearName,
+    clearLogo,
+    clearStyle,
+    resetStudio,
+  } = useStudio();
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -217,9 +235,14 @@ export function BrandKitContent() {
         <SectionLabel
           actions={
             brandKit.logo && (
-              <IconButton label="Remove logo" onClick={clearLogo}>
-                <Trash2 className="size-3.5" />
-              </IconButton>
+              <>
+                <IconButton label="Logo studio" onClick={openLogoStudio}>
+                  <Layers className="size-3.5" />
+                </IconButton>
+                <IconButton label="Remove logo" onClick={clearLogo}>
+                  <Trash2 className="size-3.5" />
+                </IconButton>
+              </>
             )
           }
         >
@@ -272,6 +295,10 @@ export function BrandKitContent() {
                 <span className="text-neutral-500"> · {font.role}</span>
               </span>
             ))}
+            <span className="text-xs text-neutral-300">
+              {lookOf(brandKit.look).label}
+              <span className="text-neutral-500"> · look</span>
+            </span>
           </div>
         ) : (
           <Ghost label="No colours or type yet" />

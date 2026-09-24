@@ -1,11 +1,12 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import type { DomainResult, DomainStatus, NameCandidate, TrademarkStatus } from '@/lib/contracts';
 import { cn } from '@/lib/utils';
+import { NameClearanceReport } from './name-clearance';
 import { useStudio } from './studio-provider';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -33,28 +34,6 @@ const DOMAIN: Record<DomainStatus, string> = {
   taken: 'border-white/10 bg-white/[0.03] text-neutral-500 line-through',
   expiring: 'border-amber-500/25 bg-amber-500/5 text-amber-200',
 };
-
-// Mock "why" behind each verdict — a verdict is only trustworthy if it's reviewable.
-function trademarkDetail(candidate: NameCandidate): { summary: string; matches: string[] } {
-  const cls = 'class 9 (software)';
-  switch (candidate.trademark) {
-    case 'safe':
-      return {
-        summary: `No live word marks matching "${candidate.name}" in USPTO for ${cls}.`,
-        matches: [],
-      };
-    case 'crowded':
-      return {
-        summary: `A few similar live marks in ${cls} — usable, but not highly distinctive.`,
-        matches: [`${candidate.name}ly — registered`, `${candidate.name} Labs — pending`],
-      };
-    case 'conflict':
-      return {
-        summary: `Live word marks closely matching "${candidate.name}" in ${cls}.`,
-        matches: [`${candidate.name} — registered`, `${candidate.name} Inc — registered`],
-      };
-  }
-}
 
 // Remembers which checks have already resolved so re-mounting (collapse/expand) doesn't re-run them.
 const resolvedKeys = new Set<string>();
@@ -106,11 +85,17 @@ function DomainPill({
   );
 }
 
-function TrademarkPill({ candidate }: { candidate: NameCandidate }) {
+function TrademarkPill({
+  candidate,
+  open,
+  onToggle,
+}: {
+  candidate: NameCandidate;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const tm = TRADEMARK[candidate.trademark];
-  const detail = trademarkDetail(candidate);
   const resolved = useResolved(`${candidate.id}-tm`, 500);
-  const [open, setOpen] = useState(false);
 
   if (!resolved) {
     return (
@@ -122,49 +107,23 @@ function TrademarkPill({ candidate }: { candidate: NameCandidate }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1.5">
-      <motion.button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        initial={{ scale: 0.92 }}
-        animate={{ scale: [1, 1.04, 1] }}
-        transition={{ duration: 0.18, ease: EASE }}
-        className={cn(
-          'flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.68rem] font-medium transition-colors',
-          tm.className,
-        )}
-      >
-        <span className={cn('size-1.5 rounded-full', tm.dot)} />
-        {tm.label}
-        <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
-      </motion.button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.24, ease: EASE }}
-            className="w-full overflow-hidden"
-          >
-            <div className="rounded-lg border border-white/10 bg-white/[0.02] p-2.5 text-left text-[0.72rem] leading-relaxed text-neutral-300">
-              <p className="text-pretty">{detail.summary}</p>
-              {detail.matches.length > 0 && (
-                <ul className="mt-1.5 flex flex-col gap-0.5 font-mono text-neutral-400">
-                  {detail.matches.map((m) => (
-                    <li key={m}>• {m}</li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-2 text-[0.66rem] text-neutral-500">
-                Checked against USPTO word marks. Not legal advice — verify before filing.
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <motion.button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label={`${tm.label} — ${open ? 'hide' : 'show'} clearance report`}
+      initial={{ scale: 0.92 }}
+      animate={{ scale: [1, 1.04, 1] }}
+      transition={{ duration: 0.18, ease: EASE }}
+      className={cn(
+        'flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.68rem] font-medium transition-colors',
+        tm.className,
+      )}
+    >
+      <span className={cn('size-1.5 rounded-full', tm.dot)} />
+      {tm.label}
+      <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
+    </motion.button>
   );
 }
 
@@ -172,6 +131,7 @@ function NameCard({ candidate, order }: { candidate: NameCandidate; order: numbe
   const { chosenNameId, chooseName, saveName, brandKit } = useStudio();
   const isSaved = brandKit.name === candidate.name;
   const isChosen = chosenNameId === candidate.id && !isSaved;
+  const [reportOpen, setReportOpen] = useState(false);
 
   return (
     <motion.div
@@ -194,9 +154,32 @@ function NameCard({ candidate, order }: { candidate: NameCandidate; order: numbe
             {candidate.tone}
           </span>
         </div>
-        <TrademarkPill candidate={candidate} />
+        <TrademarkPill
+          candidate={candidate}
+          open={reportOpen}
+          onToggle={() => setReportOpen((v) => !v)}
+        />
       </div>
       <p className="text-pretty text-xs leading-relaxed text-neutral-400">{candidate.rationale}</p>
+      {candidate.clearance.spellingWarning && (
+        <span className="flex items-center gap-1.5 self-start rounded-full border border-amber-500/20 bg-amber-500/[0.06] px-2 py-0.5 text-[0.68rem] text-amber-200">
+          <AlertTriangle className="size-3" />
+          Spelling may be misheard
+        </span>
+      )}
+      <AnimatePresence initial={false}>
+        {reportOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <NameClearanceReport candidate={candidate} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="flex flex-wrap gap-1.5">
         {candidate.domains.map((domain, i) => (
           <DomainPill
@@ -243,7 +226,7 @@ export function BrandOutput({ names }: { names: NameCandidate[] }) {
   if (!hasSaved || expanded) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
           {names.map((candidate, i) => (
             <NameCard key={candidate.id} candidate={candidate} order={i} />
           ))}

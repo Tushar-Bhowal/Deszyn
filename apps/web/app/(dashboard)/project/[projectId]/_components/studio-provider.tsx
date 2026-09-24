@@ -9,12 +9,15 @@ import type {
   BrandKit,
   ChatMessage,
   Creativity,
+  LogoSpec,
+  LookPresetId,
   MessageBlock,
   ModelTier,
   NameTone,
   Stage,
   WorkStatus,
 } from '@/lib/contracts';
+import { renderLogo } from '@/lib/logo';
 import {
   delay,
   logoIntro,
@@ -47,10 +50,15 @@ interface StudioContextValue {
   chooseLogo: (id: string) => void;
   saveLogo: () => void;
   startSystem: () => void;
-  saveStyle: (fonts: BrandFont[], colors: BrandColor[]) => void;
+  saveStyle: (fonts: BrandFont[], colors: BrandColor[], look: LookPresetId) => void;
   styleEditorOpen: boolean;
   openStyleEditor: () => void;
   closeStyleEditor: () => void;
+  logoStudioOpen: boolean;
+  openLogoStudio: () => void;
+  closeLogoStudio: () => void;
+  /** Edits the saved logo in place — re-renders from its spec instead of regenerating. */
+  updateLogoSpec: (patch: Partial<LogoSpec>) => void;
   renameBrand: (name: string) => void;
   clearName: () => void;
   clearLogo: () => void;
@@ -98,6 +106,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [chosenNameId, setChosenNameId] = useState<string | null>(null);
   const [chosenLogoId, setChosenLogoId] = useState<string | null>(null);
   const [styleEditorOpen, setStyleEditorOpen] = useState(false);
+  const [logoStudioOpen, setLogoStudioOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState<ModelTier>('opus-4-8');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [creativity, setCreativity] = useState<Creativity>('balanced');
@@ -257,7 +266,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     const name = stateRef.current.brandKit.name ?? 'your brand';
     const logo = mockLogos(name).find((l) => l.id === stateRef.current.chosenLogoId);
     if (!logo) return;
-    setBrandKit((prev) => ({ ...prev, logo: { style: logo.style, svg: logo.svg } }));
+    setBrandKit((prev) => ({
+      ...prev,
+      logo: { conceptId: logo.id, style: logo.style, svg: logo.svg, spec: logo.spec },
+    }));
     setStage('logo_saved');
     pushAssistant(
       `Nice — the ${logo.style.toLowerCase()} is saved. Want to build your colours & type next?`,
@@ -278,10 +290,21 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const openStyleEditor = useCallback(() => setStyleEditorOpen(true), []);
   const closeStyleEditor = useCallback(() => setStyleEditorOpen(false), []);
 
+  const openLogoStudio = useCallback(() => setLogoStudioOpen(true), []);
+  const closeLogoStudio = useCallback(() => setLogoStudioOpen(false), []);
+
+  const updateLogoSpec = useCallback((patch: Partial<LogoSpec>) => {
+    setBrandKit((prev) => {
+      if (!prev.logo) return prev;
+      const spec = { ...prev.logo.spec, ...patch };
+      return { ...prev, logo: { ...prev.logo, spec, svg: renderLogo(spec) } };
+    });
+  }, []);
+
   const saveStyle = useCallback(
-    (fonts: BrandFont[], colors: BrandColor[]) => {
+    (fonts: BrandFont[], colors: BrandColor[], look: LookPresetId) => {
       const firstTime = stateRef.current.brandKit.colors.length === 0;
-      setBrandKit((prev) => ({ ...prev, fonts, colors }));
+      setBrandKit((prev) => ({ ...prev, fonts, colors, look }));
       setStage('complete');
       setStyleEditorOpen(false);
       if (firstTime) {
@@ -294,16 +317,24 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     [pushAssistant],
   );
 
+  // The logo text follows the brand name so a rename never leaves a stale wordmark behind.
   const renameBrand = useCallback((name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
-    setBrandKit((prev) => ({ ...prev, name: trimmed }));
+    setBrandKit((prev) => {
+      if (!prev.logo) return { ...prev, name: trimmed };
+      const spec = { ...prev.logo.spec, text: trimmed };
+      return { ...prev, name: trimmed, logo: { ...prev.logo, spec, svg: renderLogo(spec) } };
+    });
   }, []);
 
   const clearName = useCallback(() => setBrandKit((prev) => ({ ...prev, name: undefined })), []);
-  const clearLogo = useCallback(() => setBrandKit((prev) => ({ ...prev, logo: undefined })), []);
+  const clearLogo = useCallback(() => {
+    setBrandKit((prev) => ({ ...prev, logo: undefined }));
+    setLogoStudioOpen(false);
+  }, []);
   const clearStyle = useCallback(
-    () => setBrandKit((prev) => ({ ...prev, colors: [], fonts: [] })),
+    () => setBrandKit((prev) => ({ ...prev, colors: [], fonts: [], look: undefined })),
     [],
   );
 
@@ -316,6 +347,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setChosenLogoId(null);
     setSavedTone(undefined);
     setStyleEditorOpen(false);
+    setLogoStudioOpen(false);
     setStatus('idle');
     streamingRef.current = false;
     setIsStreaming(false);
@@ -352,6 +384,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       styleEditorOpen,
       openStyleEditor,
       closeStyleEditor,
+      logoStudioOpen,
+      openLogoStudio,
+      closeLogoStudio,
+      updateLogoSpec,
       renameBrand,
       clearName,
       clearLogo,
@@ -383,6 +419,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       styleEditorOpen,
       openStyleEditor,
       closeStyleEditor,
+      logoStudioOpen,
+      openLogoStudio,
+      closeLogoStudio,
+      updateLogoSpec,
       renameBrand,
       clearName,
       clearLogo,
