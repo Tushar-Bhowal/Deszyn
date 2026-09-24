@@ -131,9 +131,9 @@ function ResetPasswordContent() {
       >
         {/* Blue glow — identical to all auth pages */}
         <div aria-hidden className="absolute inset-0 isolate contain-strict -z-10 opacity-60">
-          <div className="bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,rgba(0,85,254,0.15)_0,rgba(0,85,254,0.05)_50%,transparent_80%)] absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full blur-2xl" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 [translate:5%_-50%] rounded-full blur-xl" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full blur-xl" />
+          <div className="bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,rgba(0,85,254,0.15)_0,rgba(0,85,254,0.05)_50%,transparent_80%)] absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full" />
+          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 [translate:5%_-50%] rounded-full" />
+          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full" />
         </div>
 
         {/* Back button — only show before success */}
@@ -233,7 +233,7 @@ function ResetPasswordContent() {
                       value={confirm}
                       onChange={setConfirm}
                     />
-                    {mismatch && <p className="text-xs text-red-400">Passwords don't match</p>}
+                    {mismatch && <p className="text-xs text-red-400">Passwords don&apos;t match</p>}
                   </div>
 
                   {error && <p className="text-center text-xs text-red-400">{error}</p>}

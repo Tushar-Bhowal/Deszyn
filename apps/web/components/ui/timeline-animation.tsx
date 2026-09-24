@@ -29,12 +29,10 @@ type TimelineAnimationProps = {
 
 const defaultSequenceVariants: Variants = {
   hidden: {
-    filter: 'blur(18px)',
     opacity: 0,
     y: 32,
   },
   visible: (i: number) => ({
-    filter: 'blur(0px)',
     opacity: 1,
     y: 0,
     transition: {

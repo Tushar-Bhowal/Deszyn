@@ -12,8 +12,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import React, { Suspense } from 'react';
+import React, { use } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,23 +36,12 @@ const features = [
   { icon: Palette, label: 'Full brand identity — logo, colors & brand name' },
 ];
 
-// Suspense fallback
-const AuthSkeleton = () => (
-  <div className="flex min-h-screen items-center justify-center">
-    <div className="animate-pulse space-y-4 sm:w-sm w-full px-4">
-      <div className="h-8 w-48 rounded bg-white/10" />
-      <div className="h-4 w-64 rounded bg-white/6" />
-      <div className="h-10 rounded bg-white/10" />
-      <div className="h-10 rounded bg-white/10" />
-      <div className="h-10 rounded bg-white/10" />
-    </div>
-  </div>
-);
-
-function AuthContent() {
-  const searchParams = useSearchParams();
-  const type = searchParams.get('type') || 'login';
-  const isSignUp = type === 'signup';
+export default function AuthPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string | string[] }>;
+}) {
+  const isSignUp = use(searchParams).type === 'signup';
   const timelineRef = React.useRef<HTMLDivElement>(null);
 
   return (
@@ -63,7 +51,7 @@ function AuthContent() {
           {features.map(({ icon: Icon, label }) => (
             <div
               key={label}
-              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-sm"
+              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 border border-blue-500/20">
                 <Icon className="size-4 text-blue-400" />
@@ -80,9 +68,9 @@ function AuthContent() {
         className="relative flex min-h-screen flex-col justify-center p-4 z-10"
       >
         <div aria-hidden className="absolute inset-0 isolate contain-strict -z-10 opacity-60">
-          <div className="bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,rgba(0,85,254,0.15)_0,rgba(0,85,254,0.05)_50%,transparent_80%)] absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full blur-2xl" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 [translate:5%_-50%] rounded-full blur-xl" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full blur-xl" />
+          <div className="bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,rgba(0,85,254,0.15)_0,rgba(0,85,254,0.05)_50%,transparent_80%)] absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full" />
+          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 [translate:5%_-50%] rounded-full" />
+          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,rgba(0,85,254,0.1)_0,rgba(0,85,254,0.02)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full" />
         </div>
 
         <Button
@@ -257,13 +245,5 @@ function AuthContent() {
         </div>
       </div>
     </main>
-  );
-}
-
-export default function AuthPage() {
-  return (
-    <Suspense fallback={<AuthSkeleton />}>
-      <AuthContent />
-    </Suspense>
   );
 }
