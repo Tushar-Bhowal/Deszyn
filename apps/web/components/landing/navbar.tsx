@@ -10,12 +10,12 @@ import { MobileNavigation } from '@/components/ui/mobile-navigation';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
   { label: 'How It Works', href: '#how-it-works' },
+  { label: 'Playground', href: '#playground' },
+  { label: 'Features', href: '#features' },
+  { label: 'Showcase', href: '#showcase' },
   { label: 'Pricing', href: '#pricing' },
-  { label: 'Reviews', href: '#reviews' },
   { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#contact' },
 ];
 
 interface Highlight {
@@ -162,7 +162,7 @@ export function Navbar() {
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 30, stiffness: 200, delay: 0.1 }}
-        className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center"
+        className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center max-lg:bg-background/70 max-lg:backdrop-blur-xl"
         style={{ pointerEvents: 'none' }}
       >
         <div
@@ -238,9 +238,10 @@ export function Navbar() {
                 left: '6px',
                 height: 'calc(100% - 12px)',
                 borderRadius: '8px',
-                background: 'rgba(59,130,246,0.08)',
-                border: '1px solid rgba(96,165,250,0.6)',
-                boxShadow: '0 0 15px rgba(59,130,246,0.3), inset 0 0 10px rgba(59,130,246,0.1)',
+                background: 'color-mix(in oklab, var(--brand-500) 8%, transparent)',
+                border: '1px solid color-mix(in oklab, var(--brand-400) 60%, transparent)',
+                boxShadow:
+                  '0 0 15px color-mix(in oklab, var(--brand-500) 30%, transparent), inset 0 0 10px color-mix(in oklab, var(--brand-500) 10%, transparent)',
                 pointerEvents: 'none',
                 zIndex: 0,
                 // FIX: Use hoveredLink to control opacity primarily
@@ -276,7 +277,7 @@ export function Navbar() {
                   color:
                     (activeSection && `#${activeSection}` === link.href) ||
                     hoveredLink === link.label
-                      ? 'rgb(150, 195, 255)'
+                      ? 'var(--brand-300)'
                       : 'rgba(255,255,255,0.55)',
                 }}
               >

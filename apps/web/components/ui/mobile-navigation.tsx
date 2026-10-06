@@ -36,11 +36,12 @@ const linkVariants: Variants = {
 type NavItem = { label: string; href: string };
 
 const navItems: NavItem[] = [
-  { label: 'Features', href: '#features' },
   { label: 'How it works', href: '#how-it-works' },
+  { label: 'Playground', href: '#playground' },
+  { label: 'Features', href: '#features' },
+  { label: 'Showcase', href: '#showcase' },
   { label: 'Pricing', href: '#pricing' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'FAQ', href: '#faq' },
 ];
 
 interface MobileNavigationProps {

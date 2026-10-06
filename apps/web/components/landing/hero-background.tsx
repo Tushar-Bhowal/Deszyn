@@ -1,6 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { useBrandTheme } from './brand-theme';
+
+const toVec3 = (hex: string): [number, number, number] => [
+  Number.parseInt(hex.slice(1, 3), 16) / 255,
+  Number.parseInt(hex.slice(3, 5), 16) / 255,
+  Number.parseInt(hex.slice(5, 7), 16) / 255,
+];
 
 /**
  * ProceduralGroundBackground
@@ -10,6 +17,23 @@ import React, { useEffect, useRef } from 'react';
 const ProceduralGroundBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { ramp } = useBrandTheme();
+  // Read by the render loop every frame, so a rebrand recolours the shader without rebuilding WebGL.
+  const colorsRef = useRef({
+    base: toVec3(ramp[10].hex),
+    accent: toVec3(ramp[7].hex),
+    neon: toVec3(ramp[4].hex),
+  });
+  const redrawRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    colorsRef.current = {
+      base: toVec3(ramp[10].hex),
+      accent: toVec3(ramp[7].hex),
+      neon: toVec3(ramp[4].hex),
+    };
+    redrawRef.current();
+  }, [ramp]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,6 +57,9 @@ const ProceduralGroundBackground: React.FC = () => {
       precision highp float;
       uniform float u_time;
       uniform vec2 u_resolution;
+      uniform vec3 u_base;
+      uniform vec3 u_accent;
+      uniform vec3 u_neon;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -61,9 +88,9 @@ const ProceduralGroundBackground: React.FC = () => {
         float topoLine = smoothstep(0.03, 0.0, abs(ripples));
         
         // Color Palette
-        vec3 baseColor = vec3(0.04, 0.03, 0.12); // Deep Space
-        vec3 accentColor = vec3(0.1, 0.3, 0.8);   // Electric Blue
-        vec3 neonColor = vec3(0.6, 0.2, 1.0);     // Neon Purple
+        vec3 baseColor = u_base * 0.35;
+        vec3 accentColor = u_accent;
+        vec3 neonColor = u_neon;
         
         // Composite
         vec3 finalColor = mix(baseColor, accentColor, n * 0.6);
@@ -124,6 +151,9 @@ const ProceduralGroundBackground: React.FC = () => {
 
     const timeLoc = gl.getUniformLocation(program, 'u_time');
     const resLoc = gl.getUniformLocation(program, 'u_resolution');
+    const baseLoc = gl.getUniformLocation(program, 'u_base');
+    const accentLoc = gl.getUniformLocation(program, 'u_accent');
+    const neonLoc = gl.getUniformLocation(program, 'u_neon');
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -132,21 +162,50 @@ const ProceduralGroundBackground: React.FC = () => {
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    let animationFrameId: number;
-    const render = (time: number) => {
+    const draw = (time: number) => {
       gl.uniform1f(timeLoc, time * 0.001);
       gl.uniform2f(resLoc, canvas.width, canvas.height);
+      const { base, accent, neon } = colorsRef.current;
+      gl.uniform3f(baseLoc, ...base);
+      gl.uniform3f(accentLoc, ...accent);
+      gl.uniform3f(neonLoc, ...neon);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      animationFrameId = requestAnimationFrame(render);
     };
+
+    // Animate only while on screen; reduced motion gets a single still frame.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const STILL_TIME = 4000;
+    let visible = true;
+    let frame = 0;
+    const loop = (time: number) => {
+      draw(time);
+      frame = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (reducedMotion.matches) draw(STILL_TIME);
+      else if (visible) frame = requestAnimationFrame(loop);
+    };
+    redrawRef.current = () => {
+      if (reducedMotion.matches) draw(STILL_TIME);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
 
     resize();
     window.addEventListener('resize', resize);
-    animationFrameId = requestAnimationFrame(render);
+    reducedMotion.addEventListener('change', sync);
+    observer.observe(container);
+    sync();
 
     return () => {
       window.removeEventListener('resize', resize);
-      cancelAnimationFrame(animationFrameId);
+      reducedMotion.removeEventListener('change', sync);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      redrawRef.current = () => {};
     };
   }, []);
 

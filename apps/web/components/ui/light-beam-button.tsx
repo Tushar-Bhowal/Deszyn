@@ -14,7 +14,7 @@ export interface LightBeamButtonProps extends Omit<HTMLMotionProps<'button'>, 'c
 export function LightBeamButton({
   children,
   className,
-  gradientColors = ['rgba(255,255,255,0.78)', 'rgba(169,204,255,0.98)', 'rgba(255,255,255,0.78)'],
+  gradientColors = ['rgba(255,255,255,0.78)', 'var(--brand-200)', 'rgba(255,255,255,0.78)'],
   tone = 'primary',
   ...props
 }: LightBeamButtonProps) {
@@ -26,10 +26,12 @@ export function LightBeamButton({
   const hoverFill = isDarkTone
     ? 'linear-gradient(180deg, rgba(21,21,28,0.98) 0%, rgba(11,11,16,0.98) 100%)'
     : 'linear-gradient(180deg, color-mix(in srgb, var(--cta-primary-background-hover) 86%, black 14%) 0%, color-mix(in srgb, var(--cta-primary-background) 92%, black 8%) 100%)';
-  const borderColor = isDarkTone ? 'rgba(138, 177, 255, 0.34)' : 'var(--cta-primary-border)';
+  const borderColor = isDarkTone
+    ? 'color-mix(in oklab, var(--brand-300) 34%, transparent)'
+    : 'var(--cta-primary-border)';
   const shadowClass = isDarkTone
     ? 'shadow-[0_10px_30px_rgba(0,0,0,0.34)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.42)]'
-    : 'shadow-[0_10px_32px_rgba(0,85,255,0.28)] hover:shadow-[0_16px_42px_rgba(0,85,255,0.34)]';
+    : 'shadow-[0_10px_32px_color-mix(in_oklab,var(--brand-cta)_28%,transparent)] hover:shadow-[0_16px_42px_color-mix(in_oklab,var(--brand-cta)_34%,transparent)]';
 
   return (
     <>

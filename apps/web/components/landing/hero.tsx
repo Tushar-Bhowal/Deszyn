@@ -3,12 +3,12 @@
 import type { Variants } from 'framer-motion';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 import React from 'react';
 import { LightBeamButton } from '@/components/ui/light-beam-button';
 import RotatingText from '@/components/ui/rotating-text';
 import { TimelineAnimation } from '@/components/ui/timeline-animation';
 import HeroBackground from './hero-background';
+import { HeroDemo } from './hero-demo';
 
 const heroCopyVariants: Variants = {
   hidden: {
@@ -45,6 +45,11 @@ export function Hero() {
         aria-hidden="true"
       />
 
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-2 h-48 bg-linear-to-b from-transparent to-background"
+      />
+
       {/* ── Content ── */}
       <div className="relative z-10 flex flex-col">
         {/* ─── Zone: Copy + CTA + Social Proof ─── */}
@@ -57,11 +62,12 @@ export function Hero() {
               timelineRef={timelineRef}
               className="flex items-center gap-2 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(16,16,20,0.75)] p-2 pr-3 backdrop-blur-lg"
             >
-              <span className="rounded-lg bg-blue-600 px-1 py-0.5 text-xs font-medium text-white">
-                Phase 1
+              <span className="flex items-center gap-1.5 rounded-lg bg-brand-cta px-1.5 py-0.5 text-xs font-medium text-white">
+                <span className="size-1.5 animate-pulse rounded-full bg-white" />
+                New
               </span>
               <span className="text-sm text-white/70">
-                Currently in progress — join the waitlist
+                Brand studio is live · Design studio is next
               </span>
             </TimelineAnimation>
 
@@ -96,9 +102,9 @@ export function Hero() {
                   ].join(' ')}
                   style={{
                     background:
-                      'linear-gradient(180deg, rgb(18, 88, 236) 0%, rgb(0, 70, 220) 100%)',
+                      'linear-gradient(180deg, color-mix(in oklab, var(--brand-cta) 88%, white) 0%, var(--brand-cta) 100%)',
                     boxShadow:
-                      '0 4px 24px rgba(0,70,220,0.35), inset 0 1px 0 rgba(255,255,255,0.12)',
+                      '0 4px 24px color-mix(in oklab, var(--brand-600) 35%, transparent), inset 0 1px 0 rgba(255,255,255,0.12)',
                   }}
                   splitLevelClassName="overflow-hidden pb-1"
                 />
@@ -158,21 +164,10 @@ export function Hero() {
           </div>
         </div>
 
-        {/* ─── Zone: Hero Image ─── */}
-        <div className="px-4 pt-12 pb-20 sm:px-6 lg:px-8">
-          <TimelineAnimation
-            animationNum={4}
-            timelineRef={timelineRef}
-            className="relative mx-auto w-full max-w-7xl overflow-hidden"
-          >
-            <Image
-              width={1000}
-              height={600}
-              loading="eager"
-              src="/hero-finance.avif"
-              alt="Deszyn — logo, UI, and brand generated from your idea"
-              className="w-full h-auto rounded-3xl object-cover"
-            />
+        {/* ─── Zone: Product demo ─── */}
+        <div className="px-4 pt-14 pb-32 sm:px-6 lg:px-8">
+          <TimelineAnimation animationNum={4} timelineRef={timelineRef} className="relative">
+            <HeroDemo />
           </TimelineAnimation>
         </div>
       </div>

@@ -28,6 +28,12 @@
 - **Client-side asset helpers (no backend needed):** `lib/export-svg.ts` (SVG→PNG/JPG via `<canvas>`), `lib/color.ts` (OKLCH 50–950 ramps, WCAG contrast, derived light/dark tokens), `lib/logo.ts` (LogoSpec → logo variations, favicons, app icon, OG image), `lib/icon-set.ts` (look-driven icon set + React component source), `lib/theme-export.ts` (BrandKit → shadcn Tailwind-v4 `globals.css` or plain CSS, incl. ramps + look tokens), `lib/download-kit.ts` (`kitEntries` is the single file list for both the zip and the download dialog; zips with `fflate`), plus `lib/validate-attachment.ts` and `lib/clean-transcript.ts`.
 - **Shared hooks** live in `apps/web/hooks/` (e.g. `use-voice-dictation.ts` — free voice-to-text via `react-speech-recognition`; no API key, no backend). **Ambient module types** for deps that ship none live in `apps/web/types/` (e.g. `react-speech-recognition.d.ts`).
 
+## Landing page (`app/(marketing)/page.tsx`)
+
+- Sections live in `components/landing/` and share `primitives.tsx` (`Section` hairline frame, numbered mono `Eyebrow`/`SectionHeading index`, two-tone `Accent` (muted white — no serif/italic accents), `Brackets`, `Reveal`, `SpotlightCard`, `LiveLogo`, `useMediaQuery`). Logos, palettes and kit assets are rendered live by `lib/logo.ts` / `lib/color.ts` — `LiveLogo` renders after mount because `renderLogo` measures text with canvas.
+- **Theming:** never hard-code blues in landing components — use `brand-*` Tailwind colours / `var(--brand-*)`. `brand-theme.tsx` (`BrandThemeProvider`, `useBrandTheme`) scopes `--brand-50…950`, `--brand-cta` (the brand colour itself when white text passes 4.5:1, else `nearestPassing`; default brand is the deep blue `#0046DC`) and the display/body font vars to `[data-landing]`; `rebrand-dock.tsx` changes them live, and `globals.css` maps the `--cta-*` button tokens to them. Use `logo` (not raw `primary`) for logos on the dark page.
+- Copy is deliberately honest: no fake testimonials, customer logos or prices; Design studio is "Coming soon"; `built-in-public.tsx` lists real commits (hardcoded — refresh when shipping). Every animation must fall back to its final state under `prefers-reduced-motion` (pass static values to motion `style`, never drop the prop; the hero WebGL draws one still frame).
+
 ## Conventions
 
 - Commit directly to main; Vercel auto-deploys the web app from main.

@@ -69,6 +69,37 @@
   --dur-slow: 320ms;
 }
 
+/* ── Brand ramp (OKLCH, from lib/color buildRamp('#0046DC')); the landing page's rebrand dock rewrites these ── */
+:root {
+  --brand-50: #F3F7FF;
+  --brand-100: #E4EDFF;
+  --brand-200: #C8DBFF;
+  --brand-300: #A3C3FF;
+  --brand-400: #73A2FF;
+  --brand-500: #4783FF;
+  --brand-600: #1E62F9;
+  --brand-700: #104CD0;
+  --brand-800: #083AA8;
+  --brand-900: #042A82;
+  --brand-950: #011958;
+  --brand-cta: #0046DC;
+}
+
+[data-landing] {
+  --cta-primary-background: var(--brand-cta);
+  --cta-primary-background-hover: color-mix(in oklab, var(--brand-cta) 88%, white);
+  --cta-primary-border: color-mix(in oklab, var(--brand-300) 45%, transparent);
+  --cta-primary-border-hover: color-mix(in oklab, var(--brand-200) 60%, transparent);
+  --cta-primary-shadow:
+    0 10px 32px color-mix(in oklab, var(--brand-cta) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --cta-primary-shadow-hover:
+    0 16px 42px color-mix(in oklab, var(--brand-cta) 38%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--brand-300) 16%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --cta-primary-focus-ring: color-mix(in oklab, var(--brand-400) 38%, transparent);
+}
+
 /* ── CTA button tokens ── */
 :root {
   --cta-primary-background: rgb(0, 70, 220);
@@ -194,6 +225,38 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-brand-cta: var(--brand-cta);
+
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
 
 @layer base {
@@ -348,7 +411,7 @@
   select:focus-visible,
   [role='button']:focus-visible,
   [tabindex]:not([tabindex='-1']):focus-visible {
-    outline: 2px solid #6f9bff;
+    outline: 2px solid var(--brand-400);
     outline-offset: 2px;
   }
 }
@@ -360,6 +423,13 @@
   }
   100% {
     background-color: transparent;
+  }
+}
+
+/* ── Flowing dashes on the landing page's connector lines ── */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -5.6;
   }
 }
 
