@@ -1,6 +1,6 @@
 # Deszyn
 
-- AI design platform for developers — generates brand identity (names, logos) and React design systems. Product vision lives in [README.md](README.md), but its stack tables are partly stale (see Gotchas).
+- AI design platform for developers — generates brand identity (names, logos) and React design systems. [README.md](README.md) documents the current architecture with Built/Planned labels; the build plan lives in `.claude/plans/architecture-ai-engineering.md`. Keep README status labels in sync as tasks land.
 - Frontend-first: the **Brand studio** chat experience is built end-to-end on mock data (see the Brand studio section); the **Design studio** and the real backend are not built yet. `apps/ai` is still a minimal scaffold (env validation + a health route).
 - npm workspaces + Turborepo. npm only (`package-lock.json`), Node >= 22.
 
@@ -46,5 +46,4 @@
 
 ## Gotchas
 
-- **IMPORTANT:** README.md's architecture/stack tables are stale — it still describes a separate Node gateway and an AWS EC2 deployment, both gone. Trust the env schemas in `packages/config` and `apps/ai/src/deszyn_ai/env.py`, and this file, over the README.
 - No TS test suite exists yet; pytest is configured for `apps/ai` only. Don't invent a test command.
