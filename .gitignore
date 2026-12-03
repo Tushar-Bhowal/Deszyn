@@ -58,3 +58,4 @@ __pycache__/
 # architecture / planning docs
 .claude/plans/
 .claude/handoff.md
+.phurti/

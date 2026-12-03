@@ -110,14 +110,11 @@ function ResetPasswordContent() {
   }
 
   return (
-    <main className="relative md:h-screen md:overflow-hidden lg:grid lg:grid-cols-2">
+    <main className="relative md:h-screen md:overflow-hidden lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <AuthLeftPanel>
-        <div className="max-w-xs space-y-3 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-600/10">
-            <LockIcon className="size-8 text-blue-400" />
-          </div>
-          <p className="text-lg font-semibold text-white">Set a new password</p>
-          <p className="text-sm text-white/50 leading-relaxed">
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-white/80">Set a new password</p>
+          <p className="text-xs text-white/55 leading-relaxed">
             Choose something strong — at least 8 characters with a mix of letters, numbers, and
             symbols.
           </p>

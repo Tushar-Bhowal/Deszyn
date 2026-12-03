@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  AtSignIcon,
-  Brain,
-  ChevronLeftIcon,
-  Code2,
-  Gauge,
-  LockIcon,
-  Palette,
-  UserIcon,
-} from 'lucide-react';
+import { AtSignIcon, ChevronLeftIcon, LockIcon, UserIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { use } from 'react';
@@ -28,14 +19,6 @@ const AuthSeparator = () => (
   </div>
 );
 
-// Left panel feature highlights
-const features = [
-  { icon: Brain, label: 'AI-powered design generation in seconds' },
-  { icon: Code2, label: 'Export clean global.css & production assets' },
-  { icon: Gauge, label: '10× faster than traditional design' },
-  { icon: Palette, label: 'Full brand identity — logo, colors & brand name' },
-];
-
 export default function AuthPage({
   searchParams,
 }: {
@@ -45,22 +28,8 @@ export default function AuthPage({
   const timelineRef = React.useRef<HTMLDivElement>(null);
 
   return (
-    <main className="relative md:h-screen md:overflow-hidden lg:grid lg:grid-cols-2">
-      <AuthLeftPanel>
-        <div className="w-full max-w-sm space-y-3">
-          {features.map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
-            >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 border border-blue-500/20">
-                <Icon className="size-4 text-blue-400" />
-              </div>
-              <span className="text-sm text-white/80">{label}</span>
-            </div>
-          ))}
-        </div>
-      </AuthLeftPanel>
+    <main className="relative md:h-screen md:overflow-hidden lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <AuthLeftPanel />
 
       {/* ── Right panel ── */}
       <div

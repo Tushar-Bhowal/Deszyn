@@ -1,62 +1,49 @@
+'use client';
+
+import { MotionConfig } from 'framer-motion';
 import Image from 'next/image';
-import React from 'react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { AuthBrandCanvas } from './AuthBrandCanvas';
 
-import { TimelineAnimation } from '@/components/ui/timeline-animation';
-import { FloatingPaths } from './FloatingPaths';
-
-export function AuthLeftPanel({ children }: { children?: React.ReactNode }) {
-  const timelineRef = React.useRef<HTMLDivElement>(null);
-
+export function AuthLeftPanel({ children }: { children?: ReactNode }) {
   return (
-    <div
-      ref={timelineRef}
-      className="bg-muted/60 relative hidden h-full flex-col overflow-hidden border-r border-white/6 p-10 lg:flex z-10"
-    >
-      <div className="bg-[radial-gradient(ellipse_at_top_left,rgba(0,85,254,0.15)_0,transparent_70%)] absolute inset-0 z-0" />
-      <div className="from-background absolute inset-0 z-10 bg-linear-to-t to-transparent" />
-
-      <TimelineAnimation
-        animationNum={0}
-        timelineRef={timelineRef}
-        className="z-10 flex items-center gap-2"
-      >
-        <Image
-          src="/logo.png"
-          alt="Deszyn"
-          width={26}
-          height={26}
-          priority
-          className="rounded-md w-auto h-auto"
+    <MotionConfig reducedMotion="user">
+      <aside className="relative z-10 hidden h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-y-[clamp(1rem,2.5vh,2rem)] overflow-hidden border-r border-white/8 bg-[#080a10] px-[clamp(1.5rem,3vw,3.5rem)] py-[clamp(1rem,2.5vh,2rem)] lg:grid">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_0%,color-mix(in_oklab,var(--brand-cta)_18%,transparent),transparent_60%),radial-gradient(rgba(255,255,255,0.08)_0.6px,transparent_0.6px)] [background-size:auto,24px_24px] mask-[linear-gradient(black,rgba(0,0,0,0.3))]"
         />
-        <p className="text-xl font-semibold text-white">Deszyn</p>
-      </TimelineAnimation>
-
-      {children && (
-        <TimelineAnimation
-          animationNum={1}
-          timelineRef={timelineRef}
-          className="z-10 flex flex-1 items-center justify-center"
-        >
-          {children}
-        </TimelineAnimation>
-      )}
-
-      <TimelineAnimation animationNum={2} timelineRef={timelineRef} className="z-10 mt-auto">
-        <blockquote className="space-y-2">
-          <p className="text-xl text-white/90">
-            &ldquo;The code took me 2 days, but design usually takes 3. This platform eliminates the
-            entire design bottleneck for me.&rdquo;
-          </p>
-          <footer className="font-mono text-sm font-semibold text-white/70">
-            ~ Senior Developer
-          </footer>
-        </blockquote>
-      </TimelineAnimation>
-
-      <div className="absolute inset-0">
-        <FloatingPaths position={1} />
-        <FloatingPaths position={-1} />
-      </div>
-    </div>
+        <header className="relative flex shrink-0 items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex min-h-10 shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400"
+          >
+            <Image
+              src="/logo.png"
+              alt=""
+              width={32}
+              height={34}
+              priority
+              className="h-8 w-auto shrink-0 object-contain"
+            />
+            <span className="font-display text-[22px] leading-none font-semibold tracking-[-0.035em] text-white">
+              Deszyn
+            </span>
+          </Link>
+          <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/10 bg-white/3 px-2.5 text-[10px] leading-none font-medium tracking-[0.01em] text-white/60">
+            Made for makers
+          </span>
+        </header>
+        <div className="relative min-h-0">
+          <AuthBrandCanvas />
+        </div>
+        {children && (
+          <div className="relative border-t border-white/8 pt-3 [@media(max-height:650px)]:hidden">
+            {children}
+          </div>
+        )}
+      </aside>
+    </MotionConfig>
   );
 }

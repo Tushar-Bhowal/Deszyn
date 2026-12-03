@@ -16,7 +16,7 @@
 - `apps/web` — Next.js 16 App Router, React 19, Tailwind v4 CSS-first (no `tailwind.config`; design tokens live in `app/globals.css`), shadcn/ui in `components/ui`. There is no separate API gateway — Route Handlers and Server Actions in `apps/web` are the backend-for-frontend (auth, persistence, rate-limiting); `apps/server` was folded in and removed.
 - `apps/ai` — Python 3.12 FastAPI service (see Commands for how to run it). Not an npm workspace; excluded from Biome and Turbo. Calls Gemini (primary) / Groq (fallback) directly for $0 LLM cost — never route these through a paid gateway.
 - `packages/config` — `@deszyn/config`: shared Zod env schemas, exported as raw TS with no build step (web consumes it via `transpilePackages`).
-- Every app validates env fail-fast at startup: `apps/web/lib/env.ts`, `apps/ai/src/deszyn_ai/env.py`. Add new env vars to the schema first (packages/config for TS, `Settings` in env.py for Python), then to the app's `.env` and `.env.example`.
+- Python validates env at startup in `apps/ai/src/deszyn_ai/env.py`. Web schemas exist in `packages/config`, but `apps/web/lib/env.ts` is not imported by the app and the server schema still describes the removed server; startup wiring and the schema rewrite are planned backend work. Add new env vars to the schema first (packages/config for TS, `Settings` in env.py for Python), then to `.env.example` and the local environment.
 - Default ports: web 3000, ai 8001.
 
 ## Brand studio (frontend — `apps/web/app/(dashboard)/project/[projectId]/`)
@@ -30,9 +30,17 @@
 
 ## Landing page (`app/(marketing)/page.tsx`)
 
+- `hero.tsx` owns the split layout: announcement above, heading left, copy/actions right, original animated `HeroDemo` below. The demo's blue frame sits inside the page guides using the same `px-4 sm:px-6 lg:px-10` gutter as the heading. Keep layout adjustments separate from the existing demo sequence in `hero-demo.tsx` and navbar interactions in `navbar.tsx` unless the user explicitly requests changing those animations.
 - Sections live in `components/landing/` and share `primitives.tsx` (`Section` hairline frame, numbered mono `Eyebrow`/`SectionHeading index`, two-tone `Accent` (muted white — no serif/italic accents), `Brackets`, `Reveal`, `SpotlightCard`, `LiveLogo`, `useMediaQuery`). Logos, palettes and kit assets are rendered live by `lib/logo.ts` / `lib/color.ts` — `LiveLogo` renders after mount because `renderLogo` measures text with canvas.
 - **Theming:** never hard-code blues in landing components — use `brand-*` Tailwind colours / `var(--brand-*)`. `brand-theme.tsx` (`BrandThemeProvider`, `useBrandTheme`) scopes `--brand-50…950`, `--brand-cta` (the brand colour itself when white text passes 4.5:1, else `nearestPassing`; default brand is the deep blue `#0046DC`) and the display/body font vars to `[data-landing]`; `rebrand-dock.tsx` changes them live, and `globals.css` maps the `--cta-*` button tokens to them. Use `logo` (not raw `primary`) for logos on the dark page.
 - Copy is deliberately honest: no fake testimonials, customer logos or prices; Design studio is "Coming soon"; `built-in-public.tsx` lists real commits (hardcoded — refresh when shipping). Every animation must fall back to its final state under `prefers-reduced-motion` (pass static values to motion `style`, never drop the prop; the hero WebGL draws one still frame).
+
+## Authentication UI (`app/(auth)/auth/`)
+
+- `AuthLeftPanel` is shared by sign-in, sign-up and recovery pages. `AuthBrandCanvas` is a local example preview with four palettes, four symbols and two font styles; it reuses the landing palette data, media helpers and SVG renderer. Changes to the preview do not save a brand kit or call an AI backend.
+- Desktop auth uses a wider left column and a viewport-sized grid. Keep the preview inside the available height without an inner scrollbar; small-height layouts omit secondary copy. Styling uses Tailwind utilities and animation uses Framer Motion; do not add a separate CSS module for this panel.
+- Palettes cycle every 4.5 seconds while visible, except during control hover/focus or reduced motion. Manual changes alone update the live announcement. There is no pause control, floating badge, testimonial or default footer.
+- Sign-in/sign-up remain static forms; password recovery/reset simulate completion. Better Auth, sessions and server-side authentication are not wired yet. The existing backend plan remains incomplete.
 
 ## Conventions
 

@@ -16,7 +16,8 @@ Honest labels: **Built** works in the repo today. **Planned** is designed (see
 
 | Area | Status |
 |---|---|
-| Landing page (live re-theming, interactive logo and contrast labs) | **Built** |
+| Landing page (split hero, animated studio demo, live re-theming, logo and contrast labs) | **Built** |
+| Auth screens with an interactive brand preview | **Built** (UI only; forms are not connected to authentication) |
 | Brand studio UI: chat, names, logo studio, palette engine, kit download | **Built** (runs on mock data) |
 | Client-side asset engine: SVG logos, OKLCH ramps, WCAG fixes, theme export, zip | **Built** |
 | Accounts: Google, GitHub, email + password | **In progress** |
@@ -90,7 +91,7 @@ You stay in control: the AI proposes, you pick and save each step.
 |---|---|
 | `apps/web` | Next.js 16 App Router, React 19, Tailwind v4, shadcn/ui. UI **and** the backend-for-frontend (Route Handlers + Server Actions): auth, persistence, rate limits, token minting |
 | `apps/ai` | Python 3.12 FastAPI service. Only does AI generation; holds no user data |
-| `packages/config` | Shared Zod env schemas; every app validates its env at startup and fails fast |
+| `packages/config` | Shared Zod env schemas; web server schema and startup wiring still need the planned backend work |
 
 ---
 
@@ -187,25 +188,31 @@ uv run uvicorn deszyn_ai.main:app --reload --port 8001   # AI service on :8001
 | `cd apps/ai && uv run ruff check src/` | Python lint |
 | `cd apps/ai && uv run pytest` | Python tests |
 
-Both apps validate their environment variables on startup and stop with a clear message if one is
-missing. See `apps/web/.env.example` and `apps/ai/src/deszyn_ai/env.py`.
+FastAPI validates its environment variables on startup. The web environment schemas exist, but
+startup validation is not wired into the application yet. See `apps/web/.env.example` and
+`apps/ai/src/deszyn_ai/env.py`.
 
 ---
 
 ## Roadmap
 
-Built in this order; each step ships on its own.
+Finish the decided frontend states against final mock contracts first, then replace each mock with
+its backend implementation. Each step ships on its own.
 
-1. **Accounts** — Better Auth with Google, GitHub and email + password; email verification and
-   password reset; protected routes. *(in progress)*
-2. **AI foundations** — shared contracts in Python, LLM layer with validation and fallback,
+1. **Frontend contracts and studio states** — final data contracts, streamed progress, honest
+   unchecked results, errors, quotas, and moodboard states.
+2. **Account and project UI** — complete mock-backed auth flows, sessions, dashboard, saved projects,
+   and the settings dialog. The interactive auth preview is built; authentication is not connected.
+3. **Accounts and persistence** — Better Auth with Google, GitHub and email + password; email
+   verification and password reset; protected routes and saved projects.
+4. **AI foundations** — shared contracts in Python, LLM layer with validation and fallback,
    guardrails, clearance tools, the names graph, the streaming endpoint.
-3. **Evals** — golden set, metrics, LLM-as-judge calibration, CI gates.
-4. **Wire the studio** — rate limits, signed tokens, real names in the UI, saved brand kits.
-5. **Logos, palettes and moodboards** — spec-based logo and palette graphs; images and PDFs as
+5. **Evals** — golden set, metrics, LLM-as-judge calibration, CI gates.
+6. **Wire the studio** — rate limits, signed tokens, real names in the UI, saved brand kits.
+7. **Logos, palettes and moodboards** — spec-based logo and palette graphs; images and PDFs as
    style input.
-6. **RAG and tracing** — company corpus, hybrid similarity, retrieval evals, Langfuse.
-7. **Ship** — both services on Vercel, architecture decision records, published eval results.
+8. **RAG and tracing** — company corpus, hybrid similarity, retrieval evals, Langfuse.
+9. **Ship** — both services on Vercel, architecture decision records, published eval results.
 
 Later: the **Design studio** — generate full, on-brand React UIs from your saved brand kit.
 
@@ -213,9 +220,9 @@ Later: the **Design studio** — generate full, on-brand React UIs from your sav
 
 ## What I learned building this
 
-**Build the UI against mock data with the real contract first.** The studio was finished on mock
-data shaped exactly like the future API. It locked the data contracts early and told me precisely
-what the AI must return.
+**Build the UI against mock data before connecting the backend.** The studio uses shared types and
+mock data to establish what the API needs to return. Finalising those contracts and covering the
+remaining frontend states comes before the backend implementation.
 
 **Ask the AI for structure, not pictures.** A validated spec is smaller, editable, testable and
 never hallucinates text. The renderer does the rest.
