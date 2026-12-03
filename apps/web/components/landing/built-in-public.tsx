@@ -3,26 +3,34 @@ import { Accent, Brackets, Reveal, Section, SectionHeading } from './primitives'
 // Real commits from this repository's main branch.
 const COMMITS = [
   {
+    hash: 'd5f7975',
+    date: '2026-12-03',
+    subject: 'Refine auth brand preview and landing hero layout',
+  },
+  {
+    hash: 'e703cf8',
+    date: '2026-10-08',
+    subject: 'Add auth dependencies: better-auth, mongodb, @upstash/redis, nodemailer',
+  },
+  {
+    hash: '306c986',
+    date: '2026-10-08',
+    subject: 'Rewrite README to match the current architecture',
+  },
+  {
+    hash: 'c995b9b',
+    date: '2026-10-07',
+    subject: 'Build the full marketing landing page',
+  },
+  {
     hash: '51c7237',
     date: '2026-09-24',
     subject: 'Brand studio: production-ready logo pack, palette engine, clearance checks',
   },
-  { hash: 'c225802', date: '2026-09-24', subject: 'Fix auth page flicker' },
   {
-    hash: '41e260e',
-    date: '2026-07-05',
-    subject: 'Refine Brand studio: trademark trust, creativity control, motion & polish',
-  },
-  {
-    hash: 'f24cddc',
-    date: '2026-07-04',
-    subject: 'feat(web): guided Brand studio flow — logo, style editor, kit download',
-  },
-  { hash: 'bdf03fd', date: '2026-07-04', subject: 'feat(web): add Brand studio chat interface' },
-  {
-    hash: 'c8080eb',
-    date: '2026-07-03',
-    subject: 'feat(dashboard): add sidebar app shell and dashboard route',
+    hash: 'c225802',
+    date: '2026-09-24',
+    subject: 'Fix auth page flicker',
   },
 ];
 
