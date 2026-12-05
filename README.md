@@ -4,6 +4,8 @@
 > look-alike companies, an editable logo, an accessible colour system, and a ready-to-paste theme
 > for your React app.
 
+[Try Deszyn](https://deszyn.vercel.app)
+
 [![Status](https://img.shields.io/badge/status-building%20auth%20%2B%20AI%20backend-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
