@@ -114,15 +114,17 @@ export function Hero() {
         </div>
 
         <div className="mx-auto w-[calc(100%-2rem)] max-w-7xl px-4 pb-16 sm:w-[calc(100%-4rem)] sm:px-6 sm:pb-24 lg:px-10">
-          <div className="relative isolate overflow-hidden rounded-xl border border-white/10 bg-[#0b0c11] p-3 pt-6 pb-6 sm:p-6 sm:pt-10 sm:pb-8 lg:p-10 lg:pt-14">
+          <TimelineAnimation
+            animationNum={4}
+            timelineRef={timelineRef}
+            className="relative isolate overflow-hidden rounded-xl border border-white/10 bg-[#0b0c11] p-3 pt-6 pb-6 sm:p-6 sm:pt-10 sm:pb-8 lg:p-10 lg:pt-14"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-1 bg-[linear-gradient(120deg,var(--brand-800)_0%,var(--brand-600)_50%,var(--brand-400)_100%)] mask-b-from-20% mask-b-to-95%"
             />
-            <TimelineAnimation animationNum={4} timelineRef={timelineRef} className="relative">
-              <HeroDemo />
-            </TimelineAnimation>
-          </div>
+            <HeroDemo />
+          </TimelineAnimation>
         </div>
       </div>
     </section>
