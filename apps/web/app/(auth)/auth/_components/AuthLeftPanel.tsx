@@ -27,7 +27,7 @@ export function AuthLeftPanel({ children }: { children?: ReactNode }) {
               priority
               className="h-8 w-auto shrink-0 object-contain"
             />
-            <span className="font-display text-[22px] leading-none font-bold tracking-tight text-white">
+            <span className="font-display text-xl font-bold tracking-tight text-white">
               Deszyn
             </span>
           </Link>

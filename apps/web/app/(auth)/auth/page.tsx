@@ -67,7 +67,7 @@ export default function AuthPage({
               priority
               className="rounded-md w-auto h-auto"
             />
-            <p className="font-display text-lg font-bold tracking-tight text-white">Deszyn</p>
+            <p className="font-display text-xl font-bold tracking-tight text-white">Deszyn</p>
           </TimelineAnimation>
 
           <TimelineAnimation
@@ -75,7 +75,7 @@ export default function AuthPage({
             timelineRef={timelineRef}
             className="flex flex-col space-y-1"
           >
-            <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
+            <h1 className="text-balance font-display text-3xl leading-[1.05] font-medium tracking-tight text-white sm:text-4xl">
               {isSignUp ? 'Create an Account' : 'Welcome Back'}
             </h1>
             <p className="text-muted-foreground text-sm">

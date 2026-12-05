@@ -81,7 +81,7 @@ export function AuthBrandCanvas() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
       >
-        <h2 className="text-balance text-left font-display text-[clamp(1.75rem,4.5vh,3.5rem)] leading-[1.1] font-medium tracking-[-0.045em] text-white">
+        <h2 className="text-balance text-left font-display text-[clamp(1.75rem,4.5vh,3.5rem)] leading-[1.04] font-medium tracking-[-0.045em] text-white">
           <span className="block">Your next big thing.</span>
           <span className="block text-white/55">Its own identity.</span>
         </h2>

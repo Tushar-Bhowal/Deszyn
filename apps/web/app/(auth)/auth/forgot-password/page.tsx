@@ -89,7 +89,7 @@ function ForgotPasswordContent() {
               priority
               className="rounded-md w-auto h-auto"
             />
-            <p className="font-display text-lg font-bold tracking-tight text-white">Deszyn</p>
+            <p className="font-display text-xl font-bold tracking-tight text-white">Deszyn</p>
           </TimelineAnimation>
 
           {!sent ? (
@@ -99,7 +99,7 @@ function ForgotPasswordContent() {
                 timelineRef={timelineRef}
                 className="flex flex-col space-y-1"
               >
-                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
+                <h1 className="text-balance font-display text-3xl leading-[1.05] font-medium tracking-tight text-white sm:text-4xl">
                   Forgot your password?
                 </h1>
                 <p className="text-muted-foreground text-sm">
@@ -190,7 +190,7 @@ function ForgotPasswordContent() {
                 <MailCheckIcon className="size-8 text-blue-400" />
               </div>
               <div className="space-y-1">
-                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
+                <h1 className="text-balance font-display text-3xl leading-[1.05] font-medium tracking-tight text-white sm:text-4xl">
                   Check your inbox
                 </h1>
                 <p className="text-muted-foreground text-sm max-w-xs">
