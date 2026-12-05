@@ -161,7 +161,7 @@ function ResetPasswordContent() {
               priority
               className="rounded-md w-auto h-auto"
             />
-            <p className="text-lg font-semibold text-white">Deszyn</p>
+            <p className="font-display text-lg font-bold tracking-tight text-white">Deszyn</p>
           </TimelineAnimation>
 
           {!done ? (
@@ -171,7 +171,7 @@ function ResetPasswordContent() {
                 timelineRef={timelineRef}
                 className="flex flex-col space-y-1"
               >
-                <h1 className="font-heading text-2xl font-bold tracking-wide">
+                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
                   Reset your password
                 </h1>
                 <p className="text-muted-foreground text-sm">
@@ -281,7 +281,9 @@ function ResetPasswordContent() {
                 <CheckCircleIcon className="size-8 text-green-400" />
               </div>
               <div className="space-y-1">
-                <h1 className="font-heading text-2xl font-bold tracking-wide">Password reset!</h1>
+                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
+                  Password reset!
+                </h1>
                 <p className="text-muted-foreground text-sm max-w-xs">
                   Your password has been updated. You can now log in with your new password.
                 </p>

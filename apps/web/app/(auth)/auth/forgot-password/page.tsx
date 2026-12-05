@@ -89,7 +89,7 @@ function ForgotPasswordContent() {
               priority
               className="rounded-md w-auto h-auto"
             />
-            <p className="text-lg font-semibold text-white">Deszyn</p>
+            <p className="font-display text-lg font-bold tracking-tight text-white">Deszyn</p>
           </TimelineAnimation>
 
           {!sent ? (
@@ -99,7 +99,7 @@ function ForgotPasswordContent() {
                 timelineRef={timelineRef}
                 className="flex flex-col space-y-1"
               >
-                <h1 className="font-heading text-2xl font-bold tracking-wide">
+                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
                   Forgot your password?
                 </h1>
                 <p className="text-muted-foreground text-sm">
@@ -190,7 +190,9 @@ function ForgotPasswordContent() {
                 <MailCheckIcon className="size-8 text-blue-400" />
               </div>
               <div className="space-y-1">
-                <h1 className="font-heading text-2xl font-bold tracking-wide">Check your inbox</h1>
+                <h1 className="text-balance font-display text-2xl leading-tight font-medium tracking-tight">
+                  Check your inbox
+                </h1>
                 <p className="text-muted-foreground text-sm max-w-xs">
                   We sent a reset link to <span className="text-white font-medium">{email}</span>.
                   It expires in 15 minutes.
